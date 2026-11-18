@@ -265,3 +265,46 @@ verification rules; a progress report for the professor.
 notes (ask first); sync the fork's `dev18` (#614 is merged); plan 1.8 (notes
 "From 1.7"); parked: models of lambda-mode memory PHIs, decoding lambda
 values, the check's quadratic printing.
+
+## 2026-11-18: plan step 1.8, and CI on the fork
+**Theme:** Plan 1.8 (the rest of the solver interface: scopes, assumptions,
+cores, SMT-LIB output) under the verification rules; why the fork's CI
+failed.
+**Key outputs:**
+- Plan 1.8 ✅, SeaHorn commit `4ebc4f98` (pushed 2026-11-18).
+  `push`/`pop`, `check_with_assumptions`, `unsat_core`, and a
+  `to_smt_lib` that prints the adapter's own record of the assertions
+  (new `BitwuzlaSmtLib.cc`: beta-reduction, renaming, shared terms defined
+  once).
+- Results: `-o` on every opsem/opsem2 RUN line, 293 files, read by both
+  binaries, 0 different; Z3 proves all 293 equal to `smt-z3`'s formula.
+- Evidence: a new fuzzer of random scripts, 8 × 2000 scripts, 108,945
+  checks, 0 disagreements, 37,868 cores and 38,625 models 0 bad; Path BMC's
+  MUC classes on the adapter; 58 independent mutants (55 caught, 3
+  equivalent); a fresh review (2 defects fixed: exponential output,
+  reserved names); `verify_all` PASS (242/255 mutants, coverage 96.66%).
+- Not met, and reported: 7 `unknown`s carried over from an earlier
+  const-array check (parked); the MUC's private minimisation is tested
+  through a copy.
+- CI: synced the fork's `dev18`; clang-format commit `4cdfa9da` (pushed).
+  Commitlint left as it is; SPDX headers wait for the user.
+- Scripts: `check_smtlib_output.py` (new), a `smtlib` row in
+  `verify_all.sh`; `mutate_bitwuzla.py` has 255 mutants.
+- `journal/2026-11/2026-11-18-step-1.8-rest-of-the-interface.md`; a parked
+  entry; plan notes "From 1.8" in 2.4.
+**Critical corrections:**
+- Plan: constructing with `PRODUCE_UNSAT_ASSUMPTIONS` made a 1.6 formula
+  `unknown` (it turns on unsat cores). It is now turned on by the first
+  assumption check.
+- `print_formula` prints the preprocessed formula after a check, and
+  Bitwuzla's parser cannot read `lambda`: the adapter prints its own.
+- My first printer could grow exponentially and missed reserved names
+  (found by the review).
+- The first full `verify_all` failed: a retargeted mutant no longer matched
+  after clang-format, and a planted exponential printer stalled the run for
+  3.5 hours because the size test kept going after a failed depth. Both
+  fixed; the rerun passed in 1 h 45 min.
+**Status:** complete (pushed 2026-11-18: `4ebc4f98` and these notes)
+**Next-session pickup candidates:** check the fork's CI on `4ebc4f98`;
+SPDX headers (user's decision); plan 1.9; parked: the `unknown`
+that carries over after a const-array equality.

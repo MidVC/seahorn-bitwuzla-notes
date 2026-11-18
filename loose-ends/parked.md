@@ -307,3 +307,24 @@ still decode.
 array term `store(A, p, v)` instead.
 **Effort estimate:** ~half-day
 **References:** journal/2026-11/2026-11-12-step-1.7-lambdas-and-binders.md
+
+## Unknown after an earlier const-array equality, with unsat assumptions on
+**Status:** parked 2026-11-18
+**Context:** In the 1.8 scripts fuzzer, about 1 check in 15,000 answers
+`unknown` with neither a quantifier nor a const-array equality in it. Each
+followed an earlier check in the same Bitwuzla instance that met a
+const-array equality (Bitwuzla 0.9.1: "Equality over constant arrays not
+fully supported yet"), with PRODUCE_UNSAT_ASSUMPTIONS on. A fresh adapter
+answers `sat`. Safe, but a loss of completeness, and Path BMC's MUC runs
+many checks on one instance.
+**Why parked:** rare, safe, and not reproduced by a small probe
+(`probe18f`); the step's criteria came first.
+**To resume:** replay seed 3 script 1130 (`BITWUZLA_FUZZ_TRACE=1
+BITWUZLA_FUZZ_SEED=3 BITWUZLA_FUZZ_N=1131`) as a standalone Bitwuzla
+program: the assertions, then the checks in order. Shrink it until the
+carry-over goes, then read `src/solver/array/array_solver.cpp`
+(`check_access` caches accesses before it throws `Unsupported`). Options:
+report upstream; or, in the adapter, after an `unknown` with unsat
+assumptions on, retry once on a new instance.
+**Effort estimate:** ~half-day
+**References:** journal/2026-11/2026-11-18-step-1.8-rest-of-the-interface.md
