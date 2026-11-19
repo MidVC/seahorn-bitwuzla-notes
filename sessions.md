@@ -308,3 +308,42 @@ failed.
 **Next-session pickup candidates:** check the fork's CI on `4ebc4f98`;
 SPDX headers (user's decision); plan 1.9; parked: the `unknown`
 that carries over after a const-array equality.
+
+## 2026-11-19: plan steps 1.9 and 1.10
+**Theme:** regression runs and soundness checks, extended to convince the
+user (and their professor) that the backend is correct; also a progress
+summary for the professor (a private Claude Doc).
+**Key outputs:**
+- Plan 1.9 ✅ and 1.10 ✅ on `4ebc4f98` (no adapter change needed).
+  **Phase 1 ✅**: three exit criteria met; the user accepted the traces one
+  in the stronger form (where the paths differ, both counterexamples reach
+  the error, except the known lambda-mode case).
+- New tools in `scratch/`: `random_programs.py` (random C programs, truth
+  from native runs on every input), `run_more_suites.sh`,
+  `bitwuzla_selfcheck.py`, `build_seahorn_ubsan.sh`, `run_sanitizers.sh`;
+  `MUTATE_MODE=random`; `verify_all` rows `suites`, `selfcheck`, `random`,
+  `--sanitizers`.
+- Results: 4500 random programs, 0 wrong answers; 2652 counterexamples
+  reach the error natively, 122 the known case; 92,240 formulas equal to
+  Z3's; 395 Bitwuzla self-checks, 0 failed; 0 UBSan reports; planted bugs
+  14/14 in random mode; `verify_all` PASS with every row.
+- Found: a SeaHorn bug (`icmp` on `i1`, Z3 crashes, `smt-bw` answers
+  `unknown`), SeaHorn front-end nondeterminism on some suites, and a wrong
+  Z3 5.1.0 model on the 1.6 formula. Two parked entries.
+- `journal/2026-11/2026-11-19-steps-1.9-1.10-regression-and-soundness.md`
+  (with the correctness case).
+**Critical corrections:**
+- Two fresh reviews of the tools found real gaps before any result was
+  used. The worst: the four-suite comparison compared nothing (a path bug,
+  hidden because two empty answer files compare as equal), and the two
+  solvers could run each other's counterexample (a shared `/tmp` path).
+- A planted bug that made every answer `unknown` passed the random check:
+  giving up everywhere is safe, but must fail. Now it does. Each excuse
+  in the tool (known bug, known case) is now bounded.
+- N2 (30% unreachable) failed on the first 2000 programs (26.7%); the
+  generator was changed and the second run met it. Both reported.
+**Status:** complete (notes pushed 2026-11-19)
+**Next-session pickup candidates:** Phase 2 (2.1 struct sorts); the
+SeaHorn `icmp i1` bug report (the user will decide later); SPDX headers
+(user's decision); parked: the lambda-mode case with no values, and the
+p0046 speed gap.

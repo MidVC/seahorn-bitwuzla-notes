@@ -328,3 +328,63 @@ report upstream; or, in the adapter, after an `unknown` with unsat
 assumptions on, retry once on a new instance.
 **Effort estimate:** ~half-day
 **References:** journal/2026-11/2026-11-18-step-1.8-rest-of-the-interface.md
+
+## SeaHorn opsem builds `bvult` over two Bools for `icmp ult i1`
+**Status:** parked 2026-11-19
+**Context:** In 4 of 2000 random programs (plan 1.10), SeaHorn's opsem
+encoded `icmp ult i1 %a, %b` as `bvult` of two Bool terms, which is
+ill-sorted. With `smt-z3`, seahorn crashes inside Z3 (`Z3_mk_and` →
+`ast_manager::check_args`). With `smt-bw`, it answers `unknown` (the
+adapter refuses the term). An 8-line C reproducer is in the journal entry.
+Neither solver gives a wrong answer. Upstream SeaHorn would want to know.
+**Why parked:** reporting upstream is the user's decision (an outward-facing
+action); the fix is in opsem, not in the Bitwuzla backend.
+**To resume:**
+1. Find where opsem handles `ICmpInst` on `i1` (likely `BvOpSem2.cc`, the
+   `icmp` visitor), and confirm it calls the bit-vector comparison on Bool
+   operands.
+2. Check whether `dev18` upstream still has it.
+3. With the user's approval, open an issue on seahorn/seahorn with the
+   reproducer, or a PR that converts the operands (`ite(b, 1, 0)` as `bv1`)
+   or compares Bools directly (`ult(a, b)` = `!a && b`).
+**Effort estimate:** ~1 hour for the issue; ~half-day for a tested fix.
+**References:** journal/2026-11/2026-11-19-steps-1.9-1.10-regression-and-soundness.md
+
+## SeaHorn's front end names things differently from run to run
+**Status:** parked 2026-11-19
+**Context:** On some tests (bmc floppy/kbfiltr, mcfuzz issue_39), two runs
+of the same command with the same solver write `-o` formulas that differ
+in their constants' names (e.g. `main@_534_0` vs
+`main@verifier.error.split_0`), so Z3 cannot prove them equal by name. The
+answers are the same. opsem/opsem2 are deterministic. It blocks the 1.8
+"equal to smt-z3's file" check on those suites (they run with
+`SKIP_EQUIV=1`), and could make bug reports harder to reproduce.
+**Why parked:** not in the Bitwuzla backend; the encoding is checked
+in-process instead (formula check).
+**To resume:** find the source of the difference (hash-ordered containers
+in sea-dsa or the cut-point/naming passes are the usual suspects): run
+`sea bpf ... -O3 --bmc=mono --inline` twice on
+`test/bmc/floppy_simpl3_false-unreach-call_true-termination.cil.c` with
+`--save-temps` and diff the intermediate `.bc` files to find the first pass
+whose output differs.
+**Effort estimate:** ~half-day.
+**References:** journal/2026-11/2026-11-19-steps-1.9-1.10-regression-and-soundness.md
+
+## Bitwuzla takes 4261 s on a random program Z3 solves in 3 s
+**Status:** parked 2026-11-19
+**Context:** `verify_all`'s random row (seed `verify`), program p0046:
+default memory, arrays, -O0, one input; truth `sat`. Rerun alone (no
+limit, no formula check, `4ebc4f98`, Bitwuzla 0.9.1 with default
+options): Z3 3 s, Bitwuzla 4261 s, both `sat`. Within the 120 s limit it
+counts as `unknown`, a safe failure, so soundness is not affected. It is the
+only such case in 4500 programs. Program:
+`$SEAHORN_BUILDS/results/verify-2026-11-19-0440-4ebc4f98/random/progs/p0046.c`.
+**Why parked:** steps 1.9/1.10 are about correctness; speed is Phase 3
+(3.1, the configuration study).
+**To resume:** write the formula with `-o`; time the standalone
+`bitwuzla` on it with other options (preprocessing passes, `--abstraction`,
+the SAT solver), and Z3 on the same file; look at which part of the
+program (64-bit multiplication or division?) makes it hard. Use it as a
+benchmark in 3.1.
+**Effort estimate:** ~1-2 hours
+**References:** `journal/2026-11/2026-11-19-steps-1.9-1.10-regression-and-soundness.md` (V1)
