@@ -347,3 +347,152 @@ summary for the professor (a private Claude Doc).
 SeaHorn `icmp i1` bug report (the user will decide later); SPDX headers
 (user's decision); parked: the lambda-mode case with no values, and the
 p0046 speed gap.
+
+## 2026-11-24: the upstream PR, and Path BMC dropped
+**Theme:** the professor's questions on the progress update: is there a
+PR, and why is Path BMC on the list?
+**Key outputs:**
+- Draft PR seahorn/seahorn#618 (`MidVC:bitwuzla-support` → `dev18`), with
+  a description for SeaHorn's maintainers. The fork's draft
+  MidVC/seahorn#1 was closed with a pointer to it. It merges with no
+  conflicts. Licensing fails (no SPDX headers yet); commitlint fails on one
+  header.
+- Plan 2.4 (Path BMC with Bitwuzla): **not planned**. Path BMC uses only
+  the generic solver interface, which the adapter has implemented since
+  1.8, so it needs no backend work. Its two problems from the 1.8 review
+  are parked.
+- A reply to the professor (in the conversation, for the user to send).
+- Commitlint: `4639f539`'s header shortened (77 → 71 characters), so the
+  last 7 commits were rebuilt with the same files, messages and authors
+  (checked commit by commit) and force-pushed. Commitlint now passes. Old
+  → new: `4639f539` → `9548f65d`, `1ab43e7b` → `c061f4b6`, `8b85c705` →
+  `1c110ca8`, `29b09883` → `38b63935`, `0a0d2691` → `70198da4`, `4cdfa9da`
+  → `10f7f446`, `4ebc4f98` → `2f78f904`. The old hashes, cited in the
+  notes up to 2026-11-19, stay reachable through the tag
+  `bitwuzla-support-before-reword` on the fork.
+- **CI runs the Bitwuzla tests** (the user's request): a new job,
+  `bitwuzla`, builds Z3 5.1.0 and Bitwuzla 0.9.1 (with GMP 6.3.0, MPFR
+  4.2.1), runs `units_bitwuzla` (49/49) and opsem/opsem2 with `smt-bw`
+  (127 + 1 expected failure, calloc left out; 50/50). The `test` job is
+  unchanged. A planted encoder bug turned the job red. Commits on the PR
+  branch: a merge of upstream `dev18` (`09eee7f6`), `341ec455` (portable
+  random formulas), `ed40fa9f` (CI). Journal:
+  `journal/2026-11/2026-11-24-ci-runs-bitwuzla-tests.md`.
+- Found on the way: CI's Z3 4.8.9 gets `bvsmul_no_overflow` wrong at small
+  widths (135 cases) and cannot parse the SMT-LIB overflow predicates; the
+  unit tests' generator drew different formulas on Linux and macOS (fixed);
+  upstream's new `bmc` tests broke two of my local tool rows (fixed).
+- The full `verify_all` on `ed40fa9f` failed one row: a planted bug that
+  only the random scripts had caught survived once the generator fix
+  changed the scripts. A fixed check in `scopes restore the model guards`
+  now catches it; rerun: **VERIFY ALL: PASS**, mutation 242/255 with 0
+  unexplained. The test change is not committed yet. Four more planted
+  bugs caught only by random tests are parked.
+**Critical corrections:**
+- My first CI check of the solver option could not fail (lit.cfg prints the
+  option before any test), and a hung test would have passed as "Skipped".
+  Both found by the fresh review, both fixed and tried on doctored logs.
+- I first wrote that all 6 CI unit failures came from Z3 4.8.9; only two
+  causes were checked, and one failure was the generator's, in our test.
+**Status:** complete; notes not pushed yet.
+**Next-session pickup candidates:** #618's CI results; SPDX headers (the
+user's or the professor's decision); whether the `bitwuzla` CI job should
+move to an Ubuntu 24.04 image (the toolchain PPA floats: libstdc++6 is a
+GCC 16 snapshot); Phase 2 (2.1 struct sorts); the SeaHorn `icmp i1` bug
+report (later).
+
+## 2026-11-26: n-ary bvmul bug filed upstream (#622)
+**Theme:** check OPEN_PROBLEMS.md B1 (Z3 encoder keeps two arguments of
+n-ary operators) against upstream issues; file it.
+**Key outputs:**
+- No earlier issue matched. Filed
+  https://github.com/seahorn/seahorn/issues/622 with C reproducers.
+- Reproduced: under `--horn-bv2-simplify` (set in `vcc.yaml`), `x*y*z` and
+  `x^y^z` lose their third argument inside opsem's simplifier, so safe
+  programs answer `sat` with `z3`, `smt-z3` and `smt-bw`. Journal:
+  `journal/2026-11/2026-11-26-nary-bvmul-dropped-by-simplifier.md`.
+- Updated the parked entry and `URA/OPEN_PROBLEMS.md` B1.
+**Critical corrections:**
+- Step 1.4's reading ("opsem never builds these n-ary, or `smt-z3` would be
+  wrong") and the parked entry ("Bitwuzla would be right; a formula-check
+  `DIFFERENT` would show it") were wrong. The drop happens before any
+  solver sees the formula, so the formula check cannot catch it.
+**Status:** complete; notes not committed.
+**Next-session pickup candidates:** maintainers' answer on #622; the fix
+and a lit test; whether the default `simplify-nonmem` paths can trigger it.
+
+## 2026-11-26 to 2026-12-01: plan 2.1, 2.2 and 2.3 done
+**Theme:** struct memory models with `smt-bw` (2.1), a time limit for every
+solver (2.2), and a choice of solver for the vacuity checks (2.3).
+**Key outputs:**
+- 2.1: no encoder change was needed; a `memmodels` row in `verify_all`
+  (four struct sets, 8 negative controls), `MEM_OPT` in `check_traces.py`,
+  the unit test `bitwuzla.struct terms are refused`, the reproducer
+  `scratch/memmodels/vec2.ll`. Journal
+  `journal/2026-11/2026-11-26-step-2.1-struct-memory-models.md`, with its
+  correctness case.
+- 2.2: `Solver::set_timeout`, Z3's `:timeout`, a deadline terminator and a
+  forked child for quantified Bitwuzla checks,
+  `--horn-bmc-solver-timeout=SEC`; `check_timeout.py` and the `timeout`
+  row. Journal `journal/2026-11/2026-11-26-step-2.2-time-limit.md`, with
+  its correctness case.
+- SeaHorn commits `568caff4` (2.1), `d9de616c` (2.2), `86a52d07` (a test
+  that kills the time-limit child mid-check), local, not pushed.
+- Final `verify_all` on `86a52d07`: **VERIFY ALL: PASS**, planted bugs 284
+  of 302 caught, 0 unexplained.
+- 2.3: design, pass criteria, an early review of the patch and 22 planted
+  bugs, all before any build; then `--horn-bv2-vacuity-solver=z3|smt-z3|smt-bw`
+  (default `z3`), the `vacuity` row (`check_vacuity.py`, `run_vacuity.sh`,
+  hand inputs in `scratch/vacuity/`, a vacuity mode in
+  `random_programs.py`), a vacuity pass in `mutate_bitwuzla.py`. Journal
+  `journal/2026-11/2026-11-27-step-2.3-vacuity-solver.md`, with its
+  correctness case. SeaHorn commit `d620c4ba`, local, not pushed.
+- Final `verify_all` on `d620c4ba`: **VERIFY ALL: PASS**, planted bugs 301
+  of 324 caught, 0 unexplained.
+- A Z3 5.1.0 bug: after a check cancelled by `:timeout`, the next sat
+  check can return a wrong model (the answer stays right). Reproduced
+  without SeaHorn; it fails the ground-check time-limit unit test about 4
+  times in 30 under heavy load. In the 2.2 journal and `parked.md`.
+**Critical corrections:**
+- The plan's 2.1 premise ("Z3 and Yices have native tuples"; flatten
+  structs) was wrong: SeaHorn's Z3 encoder has no struct case. Then my own
+  "no struct ever reaches a solver" was wrong too: the review found
+  `vec2.ll` (vector operations on pointers), where `smt-z3` crashes and
+  `smt-bw` answers `unknown`.
+- tracking-mem alone is the default memory manager; the row now runs it
+  with extra-widemem.
+- A DIFFERENT under tracking-mem was not a loaded machine but the 2.2
+  reviewer killing my `seahorn` processes.
+- A planted bug counted as caught (*dead child counts as finished*) was
+  caught only by winning a race; another (*fresh name clashes*) was
+  counted as caught by a test that never runs its code, probably because
+  of load. Lesson: check which test failed and whether it can change its
+  mind.
+- My 2.3 change to `coverage_bitwuzla.sh` reported 926 lines not run on a
+  commit where `BvOpSem2.cc` had no changed line; fixed.
+- The plan's 2.3 premise (incremental mode needs push/pop or assumptions)
+  was wrong: nothing is ever taken back.
+- Z3's own vacuity check gives up in lambda mode (`QF_ABV` refuses
+  lambdas).
+- A background run dies with the Claude session that starts it; long
+  runs now start in a process session of their own.
+- 2.3's U3 premise was wrong: the opsem tests only *declare*
+  `__VERIFIER_assert`, so opsem gives 0 report lines. My first count
+  included the declarations.
+- 2.3's random oracle assumed one assertion site; `-O3` can split it into
+  several. Judged per program by a rule written after the run (U4 not met
+  as written).
+- The first 2.3 mutation run was not a result: quick mode had never run,
+  and `abspath` vs lit's real path (`/var` -> `/private/var`) made every
+  planted bug look "caught". Fixed, and the mutation script now checks
+  the unplanted build first.
+- `verify_all`'s vacuity row would have failed on a missing `clam.log`,
+  and the coverage script skipped the default `z3` solver's dump; both
+  fixed before the final run.
+- A unit-test failure under load was not our bug but Z3's (above).
+**Status:** 2.1, 2.2 and 2.3 complete.
+**Next-session pickup candidates:** the unit-test change for the Z3 bug
+(the user's call); push the four commits to #618 (the user's call);
+report the Z3 bug upstream (the user's call); V1 (a hard time bound for
+every check, parked); the `vec2.ll` SeaHorn bug (parked); Bitwuzla
+0.10/0.11; 2.5.

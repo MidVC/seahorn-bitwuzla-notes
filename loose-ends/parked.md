@@ -98,13 +98,21 @@ Bitwuzla exists.
 
 
 ## Does smt-z3 drop factors of an n-ary bvmul after simplification?
-**Status:** parked 2026-11-08
+**Status:** parked 2026-11-08; reproduced and filed upstream 2026-11-26 as
+https://github.com/seahorn/seahorn/issues/622
+(journal/2026-11/2026-11-26-nary-bvmul-dropped-by-simplifier.md).
+**Answer (2026-11-26):** yes, and worse. Under `--horn-bv2-simplify` (set
+in `vcc.yaml`) the factor is dropped inside opsem's simplifier, which
+marshals through the same `ExprToZ`. Two safe 3-factor programs answer
+`sat` with `z3`, `smt-z3` and `smt-bw`. The formula check cannot see
+this, because both solvers get the same wrong formula.
 **Context:** Z3's encoder keeps only the first two arguments of `bvmul`,
 `bvxor`, `bvsub`, the divisions and more (`ExprToZ.def:217-259`). Opsem
 sends non-memory terms through Z3's simplifier and back by default
 (`--horn-bv2-simplify-nonmem`, `BvOpSem2.cc:144,2917`), and Z3 flattens
 `bvmul`. If a 3-argument `bvmul` reaches the solver, `smt-z3` would drop a
-factor and could answer wrongly. Bitwuzla encodes it correctly, so the
+factor and could answer wrongly. [SUPERSEDED → journal/2026-11/2026-11-26-nary-bvmul-dropped-by-simplifier.md]
+Bitwuzla encodes it correctly, so the
 two solvers would disagree with Bitwuzla right.
 **Why parked:** an upstream question, found during the 2026-11-08
 verification; not needed for the Bitwuzla work.
@@ -122,13 +130,17 @@ test suites' flags. The whole review (journal 2026-11-10, whole review)
 adds: `xor` (Bool) has the same two-argument limit (`ExprToZ.def:41`), and
 a reviewer probe has opsem's simplifier build `bvmul(x, y, z)` under
 `--horn-bv2-simplify`. Bitwuzla's encoding is the right one there.
-**To resume:** log the simplified terms (`-log=opsem.simplify`) on tests
-with symbolic `memset`/`memcpy` lengths; look for `bvmul` with three or
-more arguments; then build a small C program where dropping a factor
-changes the answer.
-**Effort estimate:** ~1-2 hours
+**To resume (2026-11-26):** the C reproducer is done (in #622). What's
+left:
+- watch #622 for the maintainers' answer;
+- if they want a fix: in `ExprToZ.def`, fold `BMUL`, `BXOR` and Bool
+  `XOR`, and assert arity 2 for the rest; add a lit test from `mul3.c`;
+- check whether the default `--horn-bv2-simplify-nonmem` paths
+  (memset/memcpy lengths, `isDereferenceable`) can trigger it.
+**Effort estimate:** fix + lit test ~1-2 hours
 **References:** journal/2026-11/2026-11-08-verification-of-steps-1.1-1.4.md,
-journal/2026-11/2026-11-10-verification-tools.md
+journal/2026-11/2026-11-10-verification-tools.md,
+journal/2026-11/2026-11-26-nary-bvmul-dropped-by-simplifier.md
 
 ## Make sure the Bitwuzla header comes from the library's installation
 **Status:** parked 2026-11-08
@@ -388,3 +400,139 @@ program (64-bit multiplication or division?) makes it hard. Use it as a
 benchmark in 3.1.
 **Effort estimate:** ~1-2 hours
 **References:** `journal/2026-11/2026-11-19-steps-1.9-1.10-regression-and-soundness.md` (V1)
+
+## Path BMC's MUC ends the search when its check answers `unknown`
+**Status:** parked 2026-11-24 (plan 2.4 is not planned)
+**Context:** found by the review of 1.8, in upstream code that we didn't
+change. `MucWithAssumptions::unsat_core` (`seahorn/lib/seahorn/PathBmcMuc.cc:12-33`)
+takes a core only after `unsat`. After `unknown`, the core is empty. An empty
+generalized path makes the blocking clause `false` (`PathBmc.cc:1399-1403`,
+"Trivially unsat"), which ends the search: paths not yet checked are never
+checked, and the result can say "no bug" wrongly. Z3 can hit it too (on a
+timeout); Bitwuzla would hit it more often (unsat assumptions turned on,
+the adapter's `unknown`s).
+**Why parked:** Path BMC isn't planned for Bitwuzla (the professor: it never
+worked well enough). It's a SeaHorn bug either way.
+**To resume:** if the result isn't `unsat`, fall back to the whole path
+formula as the core. A small upstream fix; report it with the `icmp i1` bug
+if the user wants.
+**Effort estimate:** ~1 hour, with a test that forces `unknown`
+**References:** `journal/2026-11/2026-11-18-step-1.8-rest-of-the-interface.md`;
+plan 2.4
+
+## Path BMC's `--horn-bmc-smt-outdir` would lose a Bitwuzla counterexample
+**Status:** parked 2026-11-24 (plan 2.4 is not planned)
+**Context:** after a `sat` path, Path BMC takes the model
+(`PathBmc.cc:965-969`) and then `toSmtLib` resets the same solver
+(`:1134-1140`). Z3's models survive a reset; a Bitwuzla model is valid only
+until the solver changes, so it would then give `nondet`. This only matters
+if Path BMC ever runs with Bitwuzla.
+**Why parked:** Path BMC isn't planned (plan 2.4).
+**To resume:** dump the formula before taking the model, or copy the
+values first.
+**Effort estimate:** ~30 min
+**References:** plan 2.4 ("From 1.5", "From 1.8")
+
+## Z3 4.8.9 (upstream CI's Z3) gets signed multiplication overflow wrong
+**Status:** parked 2026-11-24
+**Context:** in a CI trial (fork PR MidVC/seahorn#2, run 45490006022),
+`units_bitwuzla`'s test "overflow predicates agree with z3 and with
+arithmetic" found 135 cases where Z3 4.8.9's `bvsmul_no_overflow`
+disagrees with exact arithmetic, at widths 1 to 4 (e.g. width 1, −1 × −1).
+Z3 5.1.0 has none. Upstream's CI image (`buildpack-deps-seahorn`, Z3 4.8.9)
+runs SeaHorn's `smt-z3` with it, so programs that check signed
+multiplication overflow (`llvm.smul.with.overflow`) may get wrong answers
+there. Not checked: whether wider bit-vectors (32, 64) are affected.
+**Why parked:** not our code; the Bitwuzla CI job uses Z3 5.1.0.
+**To resume:** run the same exhaustive comparison at widths 8 to 64 with
+random values against Z3 4.8.9 (CI image); if wrong there too, write a
+small C program that SeaHorn's opsem answers wrongly with `smt-z3` in that
+image, and tell upstream (the user decides).
+**Effort estimate:** ~1 hour
+**References:** `journal/2026-11/2026-11-24-ci-runs-bitwuzla-tests.md`
+(step 2)
+
+## Four planted bugs are caught only by random tests
+**Status:** parked 2026-11-24
+**Context:** after the generator fix (`uniformBelow`, commit 341ec455),
+`interface: assumed narrow guard not cleared` stopped being caught: only the
+random scripts had caught it, by luck of the seed. A fixed test now catches
+it (journal 2026-11-24-ci-runs-bitwuzla-tests.md, step 6). In that run
+(`verify-2026-11-24-2019-ed40fa9f+1-changed-files/mutation.log`) four more
+are KILLED only by `random formulas agree with z3` or `random scopes,
+assumptions and cores agree with z3`: `check2: asserts eq not differ`,
+`lambdas: exists encoded as forall`, `interface: core in Bitwuzla order`,
+`interface2: reset keeps cores flag`. A change of seed, generator or
+weights could let any of them survive.
+**Why parked:** the CI work came first; the user decides whether this goes
+in the same PR commit.
+**To resume:** for each, read the mutant in `scratch/mutate_bitwuzla.py`,
+add a fixed check to the closest test case in `units/units_bitwuzla.cpp`,
+then `python3 scratch/mutate_bitwuzla.py build '<name>'` must say KILLED by
+that test case; then `verify_all.sh --mutation`.
+**Effort estimate:** ~1 hour, plus a ~2 hour `verify_all`.
+**References:** journal/2026-11/2026-11-24-ci-runs-bitwuzla-tests.md
+
+## SeaHorn opsem treats a pointer as a bit-vector in vector element operations
+**Status:** parked 2026-11-27
+**Context:** found by the review of plan 2.1. Under a struct memory model
+(`--horn-bv2-widemem`, `-extra-widemem`, `-fatmem`), a pointer register is a
+struct, but `insertelement`/`extractelement` on `<2 x ptr>`
+(`BvOpSem2.cc:2084-2185`) treat it as a bit-vector and build `extract-value`
+of a bit-vector. `smt-z3` exits with "Not convertable to Z3: struct(...)"
+(rc 1); `smt-bw` refuses the assertion and answers `unknown`. Default model:
+both sat. Reproducer: `scratch/memmodels/vec2.ll` (now checked by
+`verify_all`'s memmodels row). A latent second source: `SymStore::read`
+(`SymStore.cc:109-125`) has no struct case, unlike `havoc`.
+**Why parked:** a SeaHorn bug, not the Bitwuzla backend's; Bitwuzla fails
+safe on it. Reporting upstream is the user's decision.
+**To resume:** in `BvOpSem2.cc`'s vector element operations, handle a
+pointer element through the memory manager (its struct fields) instead of
+as raw bits; then `vec2.ll` should answer sat under each option with both
+solvers. Check whether C code compiled with vectorization can produce
+`<N x ptr>` at all (the `-O3` pipeline with `--vectorize-slp=false`).
+**Effort estimate:** ~half-day to a day
+**References:** journal/2026-11/2026-11-26-step-2.1-struct-memory-models.md (Review, R3)
+
+## A hard time limit for every Bitwuzla check, not only quantified ones
+**Status:** parked 2026-11-27
+**Context:** plan 2.2's `set_timeout` relies on Bitwuzla's terminator for
+quantifier-free checks; Bitwuzla 0.9.1 looks at it only between
+preprocessing rounds, at the start of bit-vector solving and in CaDiCaL,
+so one long preprocessing pass or bit-blasting step overruns it: the review
+of 2.2 found a quantifier-free formula that answered `unknown` 19.6 s past a
+200 ms limit (`lam18.smt2`, in the session scratchpad of 2026-11-27; nested
+`define-fun`s over `x*x+1`). Quantified checks already run in a child
+process killed at the deadline.
+**Why parked:** a hard bound for every check means a child for every
+limited check, and a re-run in the parent for the model and core: about
+twice the time of every check that finishes. The user decides.
+**To resume:** (a) send every limited check through `finishesInTime`
+(one condition in `solve()`); or (b) lazier: the child's sat/unsat is the
+answer, and the parent re-runs only when `get_model()` or `unsat_core()` is
+asked for that generation (mono BMC asks only with `--cex`/`--log=cex`).
+Either way: a unit test on `lam18`, and the fuzzer under short limits. Also
+check whether Bitwuzla 0.10/0.11 look at the terminator inside passes.
+**Effort estimate:** (a) ~1 hour; (b) ~half-day
+**References:** journal/2026-11/2026-11-26-step-2.2-time-limit.md (Review, V1)
+
+## Z3 5.1.0: wrong model after a check cancelled by `:timeout`
+**Status:** parked 2026-12-01
+**Context:** On Z3's non-incremental path (no `push`, no assumptions), a
+check cancelled by `:timeout` can leave the next `sat` check with a model
+that does not satisfy the assertions (8–16 of 100 processes under load;
+0 with a `push` first; 0 wrong answers on an unsat formula). Reproduced
+with Z3 alone; it makes `bitwuzla.set_timeout on ground checks` fail in
+its Z3 pass under heavy load (4 of 30 runs at 20 busy loops on 10 cores).
+Mono BMC never meets it (one check); path BMC might (upstream code).
+**Why parked:** the test change and a report to Z3 are the user's call;
+plan 2.3 goes first. 2026-12-01: the user will deal with it later; it is
+E2 in `URA/OPEN_PROBLEMS.md` (local). The commits went to #618 without the
+test change.
+**To resume:** pick the test change (check Z3's model only after a
+`push`, or not after a run-out; or keep it). To report: `repro2.cpp` and
+`matrix.sh` in `~/builds/seahorn/results/z3-cancel-model-2026-12-01/`;
+first try Z3's current release, and look for an existing issue.
+**Effort estimate:** ~30 min for the test; ~1 h for a report.
+**References:** `journal/2026-11/2026-11-26-step-2.2-time-limit.md`,
+"Load check before pushing".
