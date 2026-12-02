@@ -496,3 +496,58 @@ solver (2.2), and a choice of solver for the vacuity checks (2.3).
 report the Z3 bug upstream (the user's call); V1 (a hard time bound for
 every check, parked); the `vec2.ll` SeaHorn bug (parked); Bitwuzla
 0.10/0.11; 2.5.
+
+## 2026-12-01: #618 pushed, upstream's #622 fix merged, plan 3.1 done
+**Theme:** the 2.1 to 2.3 commits pushed to #618; the CI failure that
+upstream's fix of our bug report caused; Bitwuzla's engine options from
+SeaHorn's command line (3.1).
+**Key outputs:**
+- `d620c4ba` pushed to #618 and the PR description updated; these notes
+  pushed (`67a8aa5`). The Z3 cancel-model bug is OPEN_PROBLEMS E2 (the
+  user will deal with it).
+- Upstream `dev18` merged (`975486fc`) and the unit test changed to expect
+  SAME for three-factor `bvmul` and `bvxor` (`0547b859`); `verify_all
+  --clam` PASS. Journal
+  `journal/2026-12/2026-12-01-upstream-622-fix-merged.md`.
+- 3.1: `--horn-bw-opt=NAME=VALUE` (checked when the command line is
+  parsed, applied to every Bitwuzla instance), `--log=bw.opts`; the fuzzers
+  under six configurations; the `options` row (`run_options.sh`,
+  `check_options.py`, 15 controls); `MUTATE_MODE=options` with 37 planted
+  bugs; `scratch/mwe/options.c` and `options_safe.c`. Journal
+  `journal/2026-12/2026-12-01-step-3.1-engine-options.md`, with its
+  correctness case. SeaHorn commit `8e83574b`.
+- `975486fc`, `0547b859` and `8e83574b` pushed to #618 (to fix its CI and
+  add the option); the PR description updated. The problems found are in
+  OPEN_PROBLEMS (A3 to A5, B4, Bitwuzla F1 to F4); the user will deal with
+  them.
+- Final `verify_all` on `8e83574b`: **VERIFY ALL: PASS**, planted bugs 338
+  of 361 caught (37 of 37 options), 0 unexplained.
+- OPEN_PROBLEMS B4: a mistyped `--horn-...` option prints the help and
+  exits 0 (LLVM's `-h` alias).
+**Critical corrections:**
+- I updated `MEETING_2026-11-27.md` after its meeting; the user said
+  meeting files are frozen once the meeting is over. Restored.
+- #618's CI failed after the push. Not our code: CI tests the PR merged
+  with `dev18`, which had gained upstream's fix of our report #622, and our
+  test recorded the old Z3 encoding.
+- My 3.1 design said a bad option in `build-clam` exits 1 with "Unknown
+  command line argument". It prints the help and exits 0, from LLVM's `-h`
+  alias. Recorded as not met as written, not redefined.
+- The options checker's controls counted as caught on any problem, and
+  the real `build-clam` problem was in every doctored copy, so 12 of 13
+  proved nothing. A control must now add a problem of its own.
+- The script fuzzer's checks of which paths the generator takes came over
+  to the engine-option runs by mistake (they failed under local search);
+  under options the fuzzers now check answers, models and cores only.
+- The planted bugs found two test gaps (an empty numeric value, the order
+  of the refusal and the long-name check); closed, then caught.
+- The early review: a check that throws left Bitwuzla's assumptions
+  asserted, so the next check could answer a wrong `unsat` (now every
+  check is `unknown` until `reset()`); local search with no limit never
+  ends (now a warning); other SAT solvers would throw into SeaHorn (now
+  `sat-solver` is `cadical` only).
+- I first counted 13 refused options; the list has 14. Corrected before
+  any test was written.
+**Status:** 3.1 complete.
+**Next-session pickup candidates:** #618's CI on `8e83574b`; the problems
+in OPEN_PROBLEMS (the user's call); 3.2 (local search), started next.

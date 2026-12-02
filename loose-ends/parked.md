@@ -32,6 +32,9 @@ the original parked state.
    globally also turns `WITH_YICES2` on in the main build at the next
    reconfigure, so it was uninstalled again. Decision: no Yices in either
    build until plan 1.8.
+**Progress 2026-12-01:** upstream `5373d078` (2026-11-24) builds the
+   adapter with Yices >= 2.7, and is merged into our branch, so (b) below
+   is done upstream. Not tried here.
 **To resume:** Pick one. (a) Build Yices 2.6.x (CI uses 2.6.1) into
    `~/opt/yices-2.6.x`, then pass `-DYICES2_HOME=` explicitly; this needs no
    SeaHorn change. (b) A small upstream fix that accepts both enum spellings
@@ -101,6 +104,8 @@ Bitwuzla exists.
 **Status:** parked 2026-11-08; reproduced and filed upstream 2026-11-26 as
 https://github.com/seahorn/seahorn/issues/622
 (journal/2026-11/2026-11-26-nary-bvmul-dropped-by-simplifier.md).
+**Closed 2026-12-01:** fixed upstream in `84714fbb` (2026-11-29), merged
+into our branch (journal/2026-12/2026-12-01-upstream-622-fix-merged.md).
 **Answer (2026-11-26):** yes, and worse. Under `--horn-bv2-simplify` (set
 in `vcc.yaml`) the factor is dropped inside opsem's simplifier, which
 marshals through the same `ExprToZ`. Two safe 3-factor programs answer
