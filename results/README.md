@@ -14,6 +14,51 @@ tasks: SV-COMP 2026 ReachSafety BitVectors (49), Arrays (440) and AWS
 24 GB), macOS 26.5.2. Read in
 `journal/2026-12/2026-12-02-step-4.1-benchmarks.md` ("Results").
 
+### Results in short
+
+**Solved** (`sat` or `unsat` within 120 s; `smt-z3` and `z3` gave the same
+class on every task):
+
+| Group (tasks) | Bitwuzla | Z3 |
+|---|---|---|
+| AWS (353) | **315** | 288 |
+| Arrays (440) | 330 | **331** |
+| BitVectors (49) | 39 | 39 |
+| p0046 (1) | 0 | **1** |
+| All (843) | **684** | 659 |
+
+No task got both `sat` and `unsat`, from any solver in any run.
+
+**Times.** `solve` in the run tables is SeaHorn's own `BMC.solve` timer:
+CPU seconds of the solver call, without compiling or the front end. Summed
+over the 647 tasks all three solved, so each row compares the same
+programs:
+
+| Group (tasks) | Bitwuzla | Z3 (`smt-z3`) | Z3 (`z3` engine) |
+|---|---|---|---|
+| AWS (288) | **59.5 s** | 94.4 s | 98.0 s |
+| Arrays (320) | 488.9 s | **446.6 s** | 448.3 s |
+| BitVectors (39) | **71.9 s** | 92.9 s | 92.8 s |
+| All (647) | **620.3 s** | 633.9 s | 639.2 s |
+
+- On 589 of the 647 tasks both solvers took under 1 s; the median is about
+  0 for all three.
+- On the other 58, Bitwuzla was faster on 39 and Z3 (`smt-z3`) on 19: AWS
+  9 of 17, Arrays 25 of 35, BitVectors 5 of 6. In Arrays Bitwuzla wins
+  more tasks but loses in total, because of a few large losses
+  (`array-fpi/sina4` 95.6 s against 5.3 s, `array-fpi/res2o` 68.2 against
+  9.2, `array-crafted/zero_sum_const_m3` 38.4 against 4.5). Its largest
+  wins: `array-crafted/zero_sum_const_m4` 42.4 against 116.9,
+  `array-fpi/indp5f` 12.9 against 63.7.
+- Time-outs (not in the time table): Bitwuzla 83, each Z3 engine 110. So
+  Bitwuzla's lead comes mostly from finishing more tasks, 27 more in AWS,
+  rather than from being much faster on tasks both finish.
+- One run per task. Run again, 50 tasks differed by a median 1.4% in
+  time, but a single task can move more, because SeaHorn builds a slightly
+  different formula from run to run. Not measured yet: a score that counts
+  time-outs (PAR-2), cactus plots, longer limits, and Bitwuzla's other
+  configurations.
+
 | File | What it holds |
 |---|---|
 | `manifest-svcomp26.tsv` | The fixed set: each task's group, SV-COMP verdict, data model, and the SHA-256 of its task file and input (sv-benchmarks tag `svcomp26`). Its own SHA-256 is `b298bf83…`. |
