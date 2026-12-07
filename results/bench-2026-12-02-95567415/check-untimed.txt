@@ -1,0 +1,173 @@
+BENCH set: 843 tasks, front end ok 828, timeout 11, error 4, not-run 0
+BENCH answers: 0 disagreements; 43 sat with verdict true, explained {'U': 23, 'listed': 15, 'M': 5}; 62 unsat and 1 discharged with verdict false (the bound); 37 decided by smt-bw alone
+BENCH sat-true listed array-fpi/condg
+BENCH sat-true listed array-fpi/indp3
+BENCH sat-true listed aws-c-common/aws_add_size_saturating_harness
+BENCH sat-true U aws-c-common/aws_array_eq_harness
+BENCH sat-true U aws-c-common/aws_array_list_comparator_string_harness
+BENCH sat-true listed aws-c-common/aws_array_list_init_static_harness
+BENCH sat-true listed aws-c-common/aws_array_list_pop_back_harness
+BENCH sat-true listed aws-c-common/aws_array_list_pop_front_harness
+BENCH sat-true listed aws-c-common/aws_array_list_pop_front_n_harness
+BENCH sat-true listed aws-c-common/aws_array_list_shrink_to_fit_harness
+BENCH sat-true U aws-c-common/aws_byte_buf_cat_harness
+BENCH sat-true U aws-c-common/aws_byte_buf_eq_harness
+BENCH sat-true listed aws-c-common/aws_byte_buf_init_copy_harness
+BENCH sat-true U aws-c-common/aws_byte_buf_reserve_harness
+BENCH sat-true listed aws-c-common/aws_byte_buf_reset_harness
+BENCH sat-true listed aws-c-common/aws_byte_buf_write_from_whole_buffer_harness
+BENCH sat-true M aws-c-common/aws_byte_buf_write_from_whole_string_harness
+BENCH sat-true listed aws-c-common/aws_byte_buf_write_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_compare_lexical_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_eq_byte_buf_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_eq_harness
+BENCH sat-true M aws-c-common/aws_byte_cursor_read_and_fill_buffer_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_read_be16_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_read_be32_harness
+BENCH sat-true U aws-c-common/aws_byte_cursor_read_be64_harness
+BENCH sat-true M aws-c-common/aws_byte_cursor_read_harness
+BENCH sat-true U aws-c-common/aws_hash_callback_string_eq_harness
+BENCH sat-true listed aws-c-common/aws_ptr_eq_harness
+BENCH sat-true U aws-c-common/aws_string_compare_harness
+BENCH sat-true U aws-c-common/aws_string_eq_byte_buf_harness
+BENCH sat-true U aws-c-common/aws_string_eq_byte_cursor_harness
+BENCH sat-true U aws-c-common/aws_string_eq_harness
+BENCH sat-true listed aws-c-common/aws_string_new_from_array_harness
+BENCH sat-true M aws-c-common/aws_string_new_from_string_harness
+BENCH sat-true U aws-c-common/sliced_aws_array_eq_harness
+BENCH sat-true U aws-c-common/sliced_aws_byte_cursor_compare_lexical_harness
+BENCH sat-true U aws-c-common/sliced_aws_byte_cursor_eq_harness
+BENCH sat-true U aws-c-common/sliced_aws_byte_cursor_read_be16_harness
+BENCH sat-true M aws-c-common/sliced_aws_byte_cursor_read_harness
+BENCH sat-true U bitvector/gcd_1
+BENCH sat-true U bitvector/gcd_2
+BENCH sat-true U bitvector/gcd_3
+BENCH sat-true listed reducercommutativity/sep
+BENCH unsat-false array-examples/data_structures_set_multi_proc_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/sorting_bubblesort_2_ground (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/sorting_bubblesort_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_allDiff2_ground (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy1_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy2_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy3_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy4_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy5_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy6_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy7_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy8_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copy9_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_copyInitSum2_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init1_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init2_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init3_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init4_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init5_ground-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init6_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init7_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init8_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_init9_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_minInArray_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_partition_ground-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-examples/standard_running-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-industry-pattern/array_assert_loop_dep (smt-bw,smt-z3,z3)
+BENCH unsat-false array-industry-pattern/array_ptr_single_elem_init-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-industry-pattern/array_single_elem_init (smt-bw,smt-z3,z3)
+BENCH unsat-false array-industry-pattern/check_removal_from_set_after_insertion (smt-bw,smt-z3,z3)
+BENCH unsat-false reducercommutativity/rangesum60 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-tiling/mlceu (smt-bw,smt-z3,z3)
+BENCH unsat-false array-programs/copysome1-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false array-programs/copysome2-2 (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_array_eq_c_str_harness-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_array_eq_c_str_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_array_eq_c_str_ignore_case_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_byte_buf_eq_c_str_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_byte_buf_eq_c_str_ignore_case_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_byte_cursor_eq_c_str_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_byte_cursor_eq_c_str_ignore_case_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_callback_c_str_eq_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_iter_begin_harness-1 (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_iter_begin_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_iter_done_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_iter_next_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_clean_up_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_clear_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_create_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_find_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_foreach_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_get_entry_count_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_move_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_put_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_hash_table_remove_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_priority_queue_pop_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_priority_queue_push_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_priority_queue_push_ref_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_priority_queue_remove_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_string_eq_c_str_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_string_eq_c_str_ignore_case_harness_negated (smt-bw,smt-z3,z3)
+BENCH unsat-false aws-c-common/aws_string_new_from_c_str_harness_negated (smt-bw,smt-z3,z3)
+BENCH discharged-false aws-c-common/aws_hash_table_eq_harness_negated
+BENCH bw-only array-tiling/skippedu sat
+BENCH bw-only array-crafted/zero_sum1 unsat
+BENCH bw-only array-crafted/zero_sum_const_m5 unsat
+BENCH bw-only array-fpi/modsf sat
+BENCH bw-only array-fpi/res2f sat
+BENCH bw-only array-fpi/res2of sat
+BENCH bw-only array-fpi/sina3f sat
+BENCH bw-only array-fpi/sina5f sat
+BENCH bw-only array-fpi/ss3f sat
+BENCH bw-only array-fpi/ssinaf sat
+BENCH bw-only aws-c-common/aws_array_eq_ignore_case_harness_negated sat
+BENCH bw-only aws-c-common/aws_array_list_swap_harness_negated sat
+BENCH bw-only aws-c-common/aws_byte_buf_init_copy_from_cursor_harness unsat
+BENCH bw-only aws-c-common/aws_byte_buf_secure_zero_harness unsat
+BENCH bw-only aws-c-common/aws_byte_buf_write_from_whole_cursor_harness unsat
+BENCH bw-only aws-c-common/aws_byte_cursor_eq_byte_buf_ignore_case_harness_negated sat
+BENCH bw-only aws-c-common/aws_byte_cursor_eq_ignore_case_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_back_harness unsat
+BENCH bw-only aws-c-common/aws_linked_list_back_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_begin_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_end_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_front_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_pop_back_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_pop_front_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_push_back_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_rbegin_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_rend_harness_negated sat
+BENCH bw-only aws-c-common/aws_linked_list_swap_contents_harness_negated sat
+BENCH bw-only aws-c-common/aws_priority_queue_s_sift_down_harness unsat
+BENCH bw-only aws-c-common/aws_priority_queue_s_sift_down_harness_negated sat
+BENCH bw-only aws-c-common/aws_priority_queue_s_sift_either_harness unsat
+BENCH bw-only aws-c-common/aws_priority_queue_s_sift_either_harness_negated sat
+BENCH bw-only aws-c-common/aws_priority_queue_s_sift_up_harness_negated sat
+BENCH bw-only aws-c-common/aws_ring_buffer_acquire_harness unsat
+BENCH bw-only aws-c-common/aws_ring_buffer_acquire_up_to_harness unsat
+BENCH bw-only aws-c-common/aws_string_eq_byte_cursor_ignore_case_harness_negated sat
+BENCH bw-only aws-c-common/aws_string_eq_ignore_case_harness_negated sat
+BENCH table AWS smt-bw: 353 tasks; solved 315 (sat 168, unsat 147); unknown 0, timeout 4, memout 0, error 6, discharged 26, fe-timeout 0, fe-error 2, not-run 0
+BENCH table AWS smt-z3: 353 tasks; solved 288 (sat 149, unsat 139); unknown 0, timeout 31, memout 0, error 6, discharged 26, fe-timeout 0, fe-error 2, not-run 0
+BENCH table AWS z3: 353 tasks; solved 288 (sat 149, unsat 139); unknown 0, timeout 31, memout 0, error 6, discharged 26, fe-timeout 0, fe-error 2, not-run 0
+BENCH times AWS: 288 tasks all solved, BMC.solve s: smt-bw sum 59.5 median 0.00; smt-z3 sum 94.4 median 0.01; z3 sum 98.0 median 0.01
+BENCH table Arrays smt-bw: 440 tasks; solved 330 (sat 77, unsat 253); unknown 0, timeout 77, memout 0, error 16, discharged 4, fe-timeout 11, fe-error 2, not-run 0
+BENCH table Arrays smt-z3: 440 tasks; solved 331 (sat 69, unsat 262); unknown 0, timeout 78, memout 0, error 14, discharged 4, fe-timeout 11, fe-error 2, not-run 0
+BENCH table Arrays z3: 440 tasks; solved 331 (sat 69, unsat 262); unknown 0, timeout 78, memout 0, error 14, discharged 4, fe-timeout 11, fe-error 2, not-run 0
+BENCH times Arrays: 320 tasks all solved, BMC.solve s: smt-bw sum 488.9 median 0.00; smt-z3 sum 446.6 median 0.00; z3 sum 448.3 median 0.00
+BENCH table BitVectors smt-bw: 49 tasks; solved 39 (sat 17, unsat 22); unknown 0, timeout 1, memout 0, error 1, discharged 8, fe-timeout 0, fe-error 0, not-run 0
+BENCH table BitVectors smt-z3: 49 tasks; solved 39 (sat 17, unsat 22); unknown 0, timeout 1, memout 0, error 1, discharged 8, fe-timeout 0, fe-error 0, not-run 0
+BENCH table BitVectors z3: 49 tasks; solved 39 (sat 17, unsat 22); unknown 0, timeout 1, memout 0, error 1, discharged 8, fe-timeout 0, fe-error 0, not-run 0
+BENCH times BitVectors: 39 tasks all solved, BMC.solve s: smt-bw sum 71.9 median 0.02; smt-z3 sum 92.9 median 0.02; z3 sum 92.8 median 0.02
+BENCH table random smt-bw: 1 tasks; solved 0 (sat 0, unsat 0); unknown 0, timeout 1, memout 0, error 0, discharged 0, fe-timeout 0, fe-error 0, not-run 0
+BENCH table random smt-z3: 1 tasks; solved 1 (sat 1, unsat 0); unknown 0, timeout 0, memout 0, error 0, discharged 0, fe-timeout 0, fe-error 0, not-run 0
+BENCH table random z3: 1 tasks; solved 1 (sat 1, unsat 0); unknown 0, timeout 0, memout 0, error 0, discharged 0, fe-timeout 0, fe-error 0, not-run 0
+BENCH table all smt-bw: 843 tasks; solved 684 (sat 262, unsat 422); unknown 0, timeout 83, memout 0, error 23, discharged 38, fe-timeout 11, fe-error 4, not-run 0
+BENCH table all smt-z3: 843 tasks; solved 659 (sat 236, unsat 423); unknown 0, timeout 110, memout 0, error 21, discharged 38, fe-timeout 11, fe-error 4, not-run 0
+BENCH table all z3: 843 tasks; solved 659 (sat 236, unsat 423); unknown 0, timeout 110, memout 0, error 21, discharged 38, fe-timeout 11, fe-error 4, not-run 0
+BENCH times all: 647 tasks all solved, BMC.solve s: smt-bw sum 620.3 median 0.00; smt-z3 sum 633.9 median 0.00; z3 sum 639.2 median 0.00
+BENCH memory smt-bw: peak MB median 41 max 11935
+BENCH memory smt-z3: peak MB median 65 max 11172
+BENCH memory z3: peak MB median 65 max 10043
+BENCH machine: == before (2529 runs, 1 at a time) 2026-12-02 12:47:21 | load: 12:47 up 4 days, 15:12, 1 user, load averages: 4.67 6.13 5.88 | processes over 50% CPU: 23438 100.0    16:16:18 ~/builds/seahorn/build/run/bin/seahorn | == after 2026-12-02 23:53:46 | load: 23:53 up 5 days, 2:18, 1 user, load averages: 3.21 3.33 3.27 | processes over 50% CPU: 23438 100.0 01-03:22:43 ~/builds/seahorn/build/run/bin/seahorn
+BENCH formulas: {'SAME': 2036247}; 45 runs with no file; runs sat 262, unsat 426, timeout 84, error 18, discharged 38, fe-timeout 11, fe-error 4
+BENCH models: 262 of 262 sat tasks checked; 262 sat, 0 timeout, 0 bad
+BENCH confirm: 37 tasks decided by smt-bw alone, smt-z3 for 600 s: sat 9, unsat 2, timeout 26
+BENCH across runs: 2963 definite answers on 697 tasks; 0 tasks with both sat and unsat
+BENCH PASS

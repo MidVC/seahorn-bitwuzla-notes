@@ -1,0 +1,12 @@
+== before (2529 runs, 1 at a time) 2026-12-02 12:47:21
+load: 12:47 up 4 days, 15:12, 1 user, load averages: 4.67 6.13 5.88
+cpu, cores, memory: Apple M5 10 25769803776
+macOS: 26.5.2
+seahorn: Homebrew LLVM version 18.1.8 Optimized build. SeaHorn (http://seahorn.github.io/): SeaHorn version 15.0.0-rc0-95567415 Bitwuzla version 0.9.1
+processes over 50% CPU: 23438 100.0    16:16:18 ~/builds/seahorn/build/run/bin/seahorn
+== after 2026-12-02 23:53:46
+load: 23:53 up 5 days, 2:18, 1 user, load averages: 3.21 3.33 3.27
+cpu, cores, memory: Apple M5 10 25769803776
+macOS: 26.5.2
+seahorn: Homebrew LLVM version 18.1.8 Optimized build. SeaHorn (http://seahorn.github.io/): SeaHorn version 15.0.0-rc0-95567415 Bitwuzla version 0.9.1
+processes over 50% CPU: 23438 100.0 01-03:22:43 ~/builds/seahorn/build/run/bin/seahorn

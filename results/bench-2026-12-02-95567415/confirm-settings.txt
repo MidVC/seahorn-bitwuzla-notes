@@ -1,0 +1,6 @@
+limit: 600.0
+mem-gb: 12
+solvers: smt-z3
+seahorn: --horn-bmc --horn-bv2 --log=opsem --lower-gv-init-struct=false --horn-shadow-mem-alloc-is-def --keep-shadows=true --sea-dsa=ci --horn-solve -horn-inter-proc -horn-sem-lvl=mem --horn-step=large
+seahorn-opt: 
+manifest: b298bf838ee97a4b905c7fbcf451a5186c2f80565241ea8dbd431c6fb327a87e

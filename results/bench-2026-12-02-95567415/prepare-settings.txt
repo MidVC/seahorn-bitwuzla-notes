@@ -1,0 +1,5 @@
+bound: 50
+front-end limit: 300
+targets: {'32': 'i386-pc-linux-gnu', '64': 'x86_64-pc-linux-gnu'}
+clang: -c -emit-llvm -D__SEAHORN__ -fdeclspec -O1 -Xclang -disable-llvm-optzns -fgnu89-inline
+manifest: b298bf838ee97a4b905c7fbcf451a5186c2f80565241ea8dbd431c6fb327a87e

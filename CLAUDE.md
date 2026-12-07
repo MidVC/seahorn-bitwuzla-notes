@@ -81,6 +81,8 @@ behind SeaHorn's generic `solver::Solver` interface, then validate it
   source. Before recording a claim from it as `[FACT]`, check it against
   the code.
 - `papers/`: primary references (SeaHorn, Bitwuzla, SMT-LIB) as they are added.
+- `results/`: raw evaluation results (tables, not logs), one folder per
+  benchmark campaign; its README says what each file holds.
 
 ## Project-specific conventions
 

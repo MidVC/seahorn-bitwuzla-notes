@@ -551,3 +551,108 @@ SeaHorn's command line (3.1).
 **Status:** 3.1 complete.
 **Next-session pickup candidates:** #618's CI on `8e83574b`; the problems
 in OPEN_PROBLEMS (the user's call); 3.2 (local search), started next.
+
+## 2026-12-01 to 2026-12-02: plan 3.2 done (local search)
+**Theme:** Bitwuzla's local search from SeaHorn: a budget for local search
+alone, and the evidence that its `unknown` is never reported as safe.
+**Key outputs:**
+- No new solver name: 3.1's `--horn-bw-opt` chooses `bv-solver=prop` (bug
+  finding only) or `preprop` (Bitwuzla's own sequential portfolio). New:
+  `bv-solver=prop` gets preprop's budget for each of `prop-nprops` and
+  `prop-nupdates` not set, so a check it cannot decide ends `unknown`
+  instead of never ending; a time limit does not lift it. SeaHorn commit
+  `95567415` (local, not pushed).
+- The fuzzers under two new configurations (G, H); the `localsearch` row
+  (`run_localsearch.sh`, `check_localsearch.py`, 20 controls);
+  `MUTATE_MODE=localsearch` with 20 planted bugs; `BW_OPTS` and
+  `UNKNOWN_OK` in `check_traces.py` and `random_programs.py`;
+  `scratch/localsearch/prime_safe*.c` and `scratch/mwe/localsearch.c`.
+- Journal `journal/2026-12/2026-12-01-step-3.2-local-search.md`, with its
+  correctness case. Final `verify_all` on `95567415`: **VERIFY ALL: PASS**,
+  planted bugs 358 of 381 caught (20 of 20 local search), 0 unexplained.
+- Under `prop`, opsem/opsem2: 0 answers different from Z3, 122 of 126 bugs
+  found; 300 random programs: 0 wrong, 110 of 166 bugs found.
+- 3.1 journal: #618's CI on `8e83574b` failed on the Z3 bug E2 (not
+  rerun; the user will deal with it).
+**Critical corrections:**
+- My first budget rule (none if either limit is set) left `prop` with one
+  limit 0 unlimited; the early review showed preprop sets each limit
+  separately, and the rule now does too. Its other finding, that a time
+  limit does not lift the budget, was kept as a design choice and
+  documented.
+- My first example bug was not found by local search even with no limit,
+  and the hand runs passed `--cex` without `--log=cex`, so the "no harness
+  after unknown" check could not fail. Both fixed.
+- `sea` keeps only its last `--log`, so adding `--log=bw.opts` dropped
+  every harness in the first run. The tools now join the logs with `:`.
+- My checker was wrong in four places (P's command count, a "local search
+  ran" check that the default's answers also passed, front-end-discharged
+  programs, two controls that did not match the files); the negative
+  controls found them.
+- L5 not met as written: 4.99 s of CPU time against the 5.0 s I wrote. The
+  check now uses the timeout row's 4.8 s; recorded as a change after the
+  run.
+- The fresh review: the `random` and `traces` parts could not fail if
+  local search found nothing or never ended, and the hand runs had no
+  wall-clock limit. Fixed, with new controls.
+- The planted bugs' three survivors were test gaps (a time limit set
+  before the instance is built; the help text); closed, then caught.
+**Status:** 3.2 complete. A review probe left a `seahorn` process running,
+which the agent could not kill; left to the user.
+**Next-session pickup candidates:** pushing `95567415` to #618 (the
+user's call); the parallel portfolio (the user's call; 4.2 measures
+first); the problems in OPEN_PROBLEMS.
+
+## 2026-12-02 to 2026-12-07: plan 4.1 done (benchmarks)
+**Theme:** the first benchmark campaign: Bitwuzla against Z3 on SV-COMP
+tasks, with every answer checked and every run accounted for.
+**Key outputs:**
+- Scripts `scratch/bench_manifest.py` (the fixed set: SV-COMP 2026
+  BitVectors 49, Arrays 440, AWS 353, and p0046 = 843 tasks, with hashes),
+  `bench_run.py` (compile, front end, three solvers; 120 s and 12 GB per
+  run), `bench_check.py` (classes, invariants, explanations, answers across
+  runs), `bench_controls.py` (59 controls); `verify_all`'s `bench` row;
+  `MUTATE_MODE=bench` with 24 planted bugs by a separate agent.
+- Results in `$SEAHORN_BUILDS/results/bench-2026-12-02-95567415/`.
+  Solved: `smt-bw` 684, Z3 659 (AWS 315 vs 288, Arrays 330 vs 331,
+  BitVectors 39 each, p0046 0 vs 1). 0 tasks with both `sat` and `unsat`
+  (3076 definite answers); formula check 2,036,247 SAME, 0 DIFFERENT; 262
+  of 262 `sat` models checked; the 43 `sat` answers on safe tasks
+  explained as SeaHorn's model of the program.
+- Nine SeaHorn problems recorded (OPEN_PROBLEMS B5 to B13; B9, a dead
+  `br i1 undef` that drops most of the program, is serious), and D2 (the
+  memory guard depends on macOS's compression).
+- Journal `journal/2026-12/2026-12-02-step-4.1-benchmarks.md`, with its
+  correctness case. Final `verify_all` on `95567415` (2026-12-06 23:16 to
+  2026-12-07 13:37): **VERIFY ALL: PASS**, planted bugs 382 of 405 caught
+  (bench 24 of 24), 0 unexplained.
+- `URA/PROGRESS_SINCE_MEETING_2026-11-27.md`: a summary of everything since
+  the last meeting, for the user's review.
+- `results/` (new): the campaign's tables (manifest, run tables, classes,
+  settings, machine load, the checker's outputs regenerated on 2026-12-07)
+  and the final `verify_all` table; logs, formulas and task copies stay
+  local (465 MB).
+**Critical corrections:**
+- I first counted 861 tasks; it is 843 (fixed before the manifest was
+  built).
+- I compiled the tasks for this Mac instead of SV-COMP's platform; the
+  fresh review found it. I had also blamed SeaHorn for a Mac-only asm
+  problem.
+- I overstated three explanations ("each change alone", "8 tasks", really
+  7, and "crash the same way").
+- The first planted-bug run caught 16 of 24: the 8 survivors were test
+  gaps, and `mutate_bitwuzla.py` stopped early on a manifest bug that left
+  the manifest unchanged. 11 controls added and the harness fixed; 8 of 8
+  then caught.
+- I started the first final `verify_all` with `nohup` only; it died with
+  the Claude session after 75 of 405 planted bugs. Rerun in a process
+  session of its own (Python `Popen(start_new_session=True)`).
+- B8 (repeatability) and B13's clause that the other rows' numbers stay as
+  in 3.2's run were not met as written; both recorded, not redefined
+  (OPEN_PROBLEMS G6).
+**Status:** 4.1 complete. On 2026-12-07, at the user's request,
+`95567415` was pushed to #618 (its description updated for the local
+search budget), and the notes and `results/` committed and pushed.
+**Next-session pickup candidates:** 4.2 (longer limits on the unsolved
+tasks, PAR-2, Bitwuzla's options, the `array-fpi` lead); the user's
+decisions G4 to G6; the problems in OPEN_PROBLEMS.
