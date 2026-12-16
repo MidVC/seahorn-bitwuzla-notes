@@ -7,8 +7,9 @@ mean.
 ## `bench-2026-12-02-95567415/`
 
 Bitwuzla (`smt-bw`) against Z3 (`smt-z3`, and the older `z3` engine) on 843
-tasks: SV-COMP 2026 ReachSafety BitVectors (49), Arrays (440) and AWS
-(aws-c-common, 353), plus the random program p0046. SeaHorn `95567415`
+tasks: SV-COMP 2026's BitVectors (49) and Arrays (440) from ReachSafety,
+and AWS (aws-c-common, 353) from SoftwareSystems, plus the random program
+p0046. SeaHorn `95567415`
 (branch `bitwuzla-support`), Bitwuzla 0.9.1, Z3 5.1.0, mono BMC with bound
 50, 120 s and 12 GB per run, one run at a time, on an Apple M5 (10 cores,
 24 GB), macOS 26.5.2. Read in
