@@ -13,6 +13,7 @@ tasks: SV-COMP 2026 ReachSafety BitVectors (49), Arrays (440) and AWS
 50, 120 s and 12 GB per run, one run at a time, on an Apple M5 (10 cores,
 24 GB), macOS 26.5.2. Read in
 `journal/2026-12/2026-12-02-step-4.1-benchmarks.md` ("Results").
+The scripts that produced it, and how to rerun it, are in `../bench/`.
 
 ### Results in short
 

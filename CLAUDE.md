@@ -83,6 +83,9 @@ behind SeaHorn's generic `solver::Solver` interface, then validate it
 - `papers/`: primary references (SeaHorn, Bitwuzla, SMT-LIB) as they are added.
 - `results/`: raw evaluation results (tables, not logs), one folder per
   benchmark campaign; its README says what each file holds.
+- `bench/`: the benchmark scripts as published (a snapshot of
+  `URA/scratch/bench_*.py` and `run_bench.sh`, plus `setup.sh`); its README
+  says how to rerun the campaign.
 
 ## Project-specific conventions
 

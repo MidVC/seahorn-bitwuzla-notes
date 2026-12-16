@@ -22,6 +22,8 @@ that what was learned in one session carries over to the next.
   line references.
 - **`loose-ends/parked.md`**: questions set aside, with enough context to
   pick them up again.
+- **`results/`**: the raw tables behind the benchmark numbers.
+- **`bench/`**: the scripts that ran the benchmark, and how to rerun it.
 - **`CLAUDE.md`**: the conventions the agent follows for this project.
 
 ## Markers

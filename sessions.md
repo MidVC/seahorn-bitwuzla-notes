@@ -656,3 +656,38 @@ search budget), and the notes and `results/` committed and pushed.
 **Next-session pickup candidates:** 4.2 (longer limits on the unsolved
 tasks, PAR-2, Bitwuzla's options, the `array-fpi` lead); the user's
 decisions G4 to G6; the problems in OPEN_PROBLEMS.
+
+## 2026-12-07 to 2026-12-16: the benchmark scripts published
+**Theme:** wrapping up. The benchmark scripts were published so that
+others can rerun the campaign, and CI's failure on #618 was analyzed.
+**Key outputs:**
+- `bench/` (new):
+  - the four Python scripts, byte for byte as they ran;
+  - `run_bench.sh`, now finding the other scripts next to itself and the
+    SeaHorn checkout through `SEAHORN_SRC`;
+  - `setup.sh` (new), which fetches SV-COMP at `svcomp26` (only the
+    folders used) and puts `p0046.c` and the published manifest next to
+    them;
+  - a README with the requirements, the commands, each part's run time,
+    and the known Linux gaps (`ru_maxrss` units; `sysctl`/`sw_vers` in the
+    machine report).
+- Tested on 2026-12-16:
+  - a fresh `setup.sh` gave the same commit;
+  - `bench_manifest.py` on it wrote the published manifest byte for byte;
+  - `run_bench.sh prepare timed` on 4 tasks matched the published inputs,
+    answers and run order (BENCH PASS);
+  - the README's checker command reproduced `check-untimed.txt`
+    exactly.
+- CI on #618 (run 47895126847, 2026-12-07): the `bitwuzla` job failed on
+  one check, `units_bitwuzla.cpp:4159` `CHECK(factored)`, with `z2 = 0`
+  after a 1 ms time-out. This is the same pattern as the 2026-12-02 failure
+  and the Z3 5.1.0 bug in OPEN_PROBLEMS E2. The test's label prints the
+  solver as a pointer, so the log can't say which solver failed. The next
+  step (opsem/opsem2 with Bitwuzla) was skipped. Recorded in E2, not fixed.
+**Status:** paused; the user is finishing the URA.
+**Next-session pickup candidates:**
+- the CI fix for E2;
+- the SeaHorn issues found by the benchmark (OPEN_PROBLEMS B5 and B7 to
+  B13);
+- making the scripts run on Linux;
+- the Bitwuzla features the user picks with the professor.
