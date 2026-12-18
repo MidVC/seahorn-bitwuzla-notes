@@ -266,35 +266,16 @@ operators.
 **References:** journal/2026-11/2026-11-10-whole-review-of-unreviewed-features.md
 
 ## Models of lambda-mode programs whose memory meets at a PHI
-**Status:** parked 2026-11-12
-**Context:** Since plan 1.7, while an assertion has a quantifier the model
-gives no values at all. Reading a value can make Bitwuzla 0.9.1 solve again
-when a quantifier is outside the assertions (`solver_engine.cpp:236-264`),
-so values might come from two models. In lambda mode with the default PHI
-encoding, every memory PHI is a pointwise forall. Such a program gets no
-counterexample values, and its harness does not reach the error
-(`memphi_lambda.c`; criterion E2 of 1.7 fails there). The answer is not
-affected.
+**Status** Resolved locally in 3.6 at `1f921f24` on `bitwuzla-support`.
 
-A precise alternative: every `solve()` raises the statistic
-`solver::bv::num_checks` (`bv_solver.cpp:109`, `solver_engine.cpp:60-90`).
-Read it after the check and around each `get_value`. If it changed, refuse
-that value and every later one of this model (bump the generation). Values
-read before are from one model. It depends on Bitwuzla's internal
-statistic name, so it should fall back to the current guard if the name is
-missing.
-**Why parked:** it trades the simple guard for one that depends on
-Bitwuzla's internals; the user decides.
-**To resume:**
-1. Implement the check in `eval_in_model`, with the fallback.
-2. Test that a probe17b-style definition refuses later values.
-3. Run `memphi_lambda.c` through `check_traces.py`, and remove its
-   `// Known: no smt-bw counterexample values` line (the script reports a
-   marker that is out of date as a failure).
-4. Write mutants for the new lines.
+[SUPERSEDED → 2026-12-17-step-3.6-quantified-bv.md] Bitwuzla 0.9.1
+prepares the model before returning sat. Reading eligible terms needs
+no private solver counter. The original proposal and rationale are in
+`2026-12-18-lambda-model-proposal-superseded.md`.
 
-**Effort estimate:** ~half-day with the verification rules
-**References:** journal/2026-11/2026-11-12-step-1.7-lambdas-and-binders.md
+[OBS 2026-12-18] All 22 traces replayed, including `memphi_lambda.c`.
+See `2026-12-18-phase-3-verification.md`. Decoding lambda values
+themselves remains a separate entry below.
 
 ## The formula check is quadratic on terms with binders
 **Status:** parked 2026-11-12
@@ -522,22 +503,47 @@ check whether Bitwuzla 0.10/0.11 look at the terminator inside passes.
 **References:** journal/2026-11/2026-11-26-step-2.2-time-limit.md (Review, V1)
 
 ## Z3 5.1.0: wrong model after a check cancelled by `:timeout`
-**Status:** parked 2026-12-01
-**Context:** On Z3's non-incremental path (no `push`, no assumptions), a
-check cancelled by `:timeout` can leave the next `sat` check with a model
-that does not satisfy the assertions (8–16 of 100 processes under load;
-0 with a `push` first; 0 wrong answers on an unsat formula). Reproduced
-with Z3 alone; it makes `bitwuzla.set_timeout on ground checks` fail in
-its Z3 pass under heavy load (4 of 30 runs at 20 busy loops on 10 cores).
-Mono BMC never meets it (one check); path BMC might (upstream code).
-**Why parked:** the test change and a report to Z3 are the user's call;
-plan 2.3 goes first. 2026-12-01: the user will deal with it later; it is
-E2 in `URA/OPEN_PROBLEMS.md` (local). The commits went to #618 without the
-test change.
-**To resume:** pick the test change (check Z3's model only after a
-`push`, or not after a run-out; or keep it). To report: `repro2.cpp` and
-`matrix.sh` in `~/builds/seahorn/results/z3-cancel-model-2026-12-01/`;
-first try Z3's current release, and look for an existing issue.
-**Effort estimate:** ~30 min for the test; ~1 h for a report.
-**References:** `journal/2026-11/2026-11-26-step-2.2-time-limit.md`,
-"Load check before pushing".
+**Status** Parked 2026-12-01 as E2 in `URA/OPEN_PROBLEMS.md`.
+[OBS 2026-12-01] **Context** After an unscoped timeout, Z3 alone gave
+a bad model on a sat retry in 8–16 of 100 processes under load. There
+were zero with a prior push and zero wrong answers on the unsat case.
+The unit test failed in 4/30 runs with 20 busy loops on 10 cores.
+Mono BMC normally checks once. The path engine may retry.
+[FACT] **Why parked** Local `0e1c21af` keeps the retry answer check
+and skips the immediate model check only for Z3 5.1.0 after a 1 ms
+unscoped timeout. Both solvers still check models after pop. The
+underlying solver issue and any upstream report remain open.
+**To resume** Run `repro2.cpp` and `matrix.sh` from
+`$SEAHORN_BUILDS/results/z3-cancel-model-2026-12-01/` against the
+current Z3 release. Check for an existing report.
+[HYP] **Effort estimate** About an hour for a reproduction and report.
+**References** “Load check before pushing” in `2026-11-26-step-2.2-time-limit.md`
+and “Z3 retry after a timeout” in `2026-12-18-phase-3-verification.md`.
+
+## Floating-point scope for SeaHorn (3.7)
+**Status** Deferred by request on 2026-12-17 after the survey.
+[FACT] **Context** Arithmetic, comparisons and conversions already
+lose information or fail before reaching the solver. See the survey
+for the instruction paths and two examples.
+[OPEN] **Why parked** The professor and project lead have yet to
+choose the scope. No implementation has started.
+**To resume** Review full support, a conservative fallback and a
+Bitwuzla-only implementation. Agree on the behavior of both solvers
+and the acceptance tests before using the draft criteria.
+[HYP] **Effort estimate** Several weeks for full support or about a
+day for the fallback. The Bitwuzla-only option has no estimate yet.
+**References** `2026-12-17-step-3.7-floating-point-survey.md`.
+
+## Compare incremental BMC and restarts on matched inputs (4.2)
+**Status** Parked 2026-12-18 for the evaluation phase.
+[OBS 2026-12-18] **Context** Six inconclusive bounds account for most
+of the observed time difference. The random cases alternate modes.
+The paired enumeration checks completeness on small transition systems.
+[OPEN] **Why parked** The 3.8 correctness checks omit some work from
+the per-bound timers and cannot establish end-to-end speedups.
+**To resume** Run both modes and a fresh solver on each input with
+the same bound and budget. Record elapsed time, front-end discharges
+and timeouts separately for each solver. Compare decided pairs too.
+[HYP] **Effort estimate** Half a day for a pilot.
+**References** `2026-12-17-step-3.8-incremental-bmc.md` and
+“Interpreting the timing comparison” in `2026-12-18-phase-3-verification.md`.

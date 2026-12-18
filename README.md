@@ -14,6 +14,13 @@ that what was learned in one session carries over to the next.
 
 ## Where to start
 
+[OBS 2026-12-18] The six commits through
+[`fb62b03e`](https://github.com/MidVC/seahorn/commit/fb62b03e468a0e9ca18a3ad8c29c34de7107fa87)
+are on `bitwuzla-support` in [SeaHorn PR #618](https://github.com/seahorn/seahorn/pull/618).
+Start with `weekly/2026-W51.md` for the findings and
+`journal/2026-12/2026-12-18-phase-3-verification.md` for the exact build,
+commands and limits. Step 3.7 remains a survey.
+
 - **`sessions.md`**: one entry per working session, newest at the bottom.
   This is the quickest way to see where the project stands.
 - **`journal/YYYY-MM/`**: dated entries, one per step or investigation,

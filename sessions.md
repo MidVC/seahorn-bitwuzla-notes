@@ -691,3 +691,36 @@ others can rerun the campaign, and CI's failure on #618 was analyzed.
   B13);
 - making the scripts run on Linux;
 - the Bitwuzla features the user picks with the professor.
+
+## 2026-12-16 to 2026-12-18
+
+[OBS 2026-12-18] **Theme** Finish local Bitwuzla support through plan
+3.8 with floating point deferred. See `weekly/2026-W51.md`.
+
+[OBS 2026-12-18] **Key outputs**
+- Assertion cores, experimental interpolants, CNF/AIGER export,
+  quantified model values and single-loop `sea bpf-inc` with the
+  generic Bitwuzla and Z3 adapters. The 3.7 survey records the options.
+- `2026-12-18-phase-3-verification.md` records 26 passing checks at
+  `fb62b03e` on `bitwuzla-support` and the two unchanged opsem failures
+  within the baseline. See `2026-12-18-phase-3-coverage.md` for the
+  separate informational coverage result and follow-up probes.
+- `0e1c21af` narrows the Z3 5.1.0 timeout test exception to one model
+  check. Use the main workspace for the repaired driver and scripts.
+
+[FACT] **Corrections** Model preparation can solve again before sat
+returns (`2026-12-17-step-3.6-quantified-bv.md`). A store snapshot
+alone cannot isolate all exit state. The random programs alternated
+modes, 75 per mode for each solver. The separate small-system check
+ran each input both ways (`2026-12-17-step-3.8-incremental-bmc.md`).
+
+[OBS 2026-12-18] **Status** Local implementation and revised checks
+complete for 3.3–3.6 and 3.8. The combined run used independent finite
+enumeration without new source mutations. Older mutation results apply
+only to their original revisions. The six commits from `bd5d3732`
+through `fb62b03e` were pushed to `MidVC/seahorn:bitwuzla-support`.
+SeaHorn PR #618 picked up the tested revision and started CI.
+
+[OPEN] **Next session** See
+`loose-ends/parked.md` for floating-point scope (3.7), the matched
+incremental study (4.2) and the Z3 retry issue (E2).

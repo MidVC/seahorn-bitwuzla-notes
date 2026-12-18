@@ -1,111 +1,71 @@
 # Project: Bitwuzla backend for SeaHorn (URA, Fall 2026)
 
-These notes live at `URA/research-notes/`. The better-than-fish skill
-governs how to add and maintain them; re-read its SKILL.md for markers,
-triggers, and the supersede pattern.
+Add optional Bitwuzla support to monolithic bit-vector BMC through
+`solver::Solver`. Check answers, models, cores and traces against Z3.
 
-The folder is a git repo, public at
-https://github.com/MidVC/seahorn-bitwuzla-notes (branch `main`, since
-2026-10-29). Anyone can read it, so keep secrets and private details
-out. Commit and push note changes only when the user asks.
+`URA/research-notes/` is public on branch `main` since 2026-10-29 at
+https://github.com/MidVC/seahorn-bitwuzla-notes. Keep secrets and private
+details out. Commit and push note changes only when the user asks.
+Follow `URA/AGENTS.md` and read the skill for markers, triggers and corrections
+in `URA/better-than-fish/plugins/better-than-fish/skills/better-than-fish/SKILL.md`.
 
-**Goal:** add an optional Bitwuzla backend for monolithic bit-vector BMC
-behind SeaHorn's generic `solver::Solver` interface, then validate it
-(correct answers, models, cores, traces) against the Z3 adapter.
+## Reading and recording
 
-## Code locations to anchor citations
+- Latest digest `weekly/2026-W51.md` (2026-12-18). See `sessions.md` for the
+  investigation index and `loose-ends/parked.md` for open questions.
+- Cite `seahorn/<path>:<line>` and the relevant commit. Mark branch-only
+  citations “(branch bitwuzla-support)”. Keep source facts (`[FACT]`),
+  proposals (`[HYP]`) and individual runs (`[OBS YYYY-MM-DD]`) distinct.
+- Each `[EMP]` about solver behavior or speed needs a SeaHorn commit, solver
+  versions and relevant options including `WITH_CLAM`, Yices and `--horn-bv2`.
+- On “baseline”, run the smt-z3 BMC command in
+  `durable/adding-a-solver-backend-touches-these-files.md` and record an `[OBS]`.
+- `URA/SEAHORN_BITWUZLA_COURSE_NOTES.md` and its PDF are secondary sources
+  (2026-10-01, `839a3d57`). Check the code before recording facts.
+- `papers/` holds primary references. `results/` contains campaign tables.
+  `bench/` snapshots `URA/scratch/bench_*.py` and `run_bench.sh` plus
+  `setup.sh`. See the two READMEs for interpretation and reproduction.
 
-- SeaHorn checkout: `URA/seahorn/` on branch `bitwuzla-support` (our work,
-  branched from `dev18` @ `839a3d57`, LLVM 18). Cite upstream code as
-  `seahorn/<path>:<line>` plus the commit when it matters. Mark citations
-  of code that exists only on our branch with "(branch bitwuzla-support)".
-  Remotes: `origin` = our fork `MidVC/seahorn` (push here), `upstream` =
-  `seahorn/seahorn` (read-only for us; pull `dev18` from here).
-- Solver interface: `include/seahorn/Expr/Smt/Solver.hh`, `Model.hh`
-- Existing adapters: `include/seahorn/Expr/Smt/Z3SolverImpl.hh`,
-  `lib/seahorn/Smt/Yices2SolverImpl.cc`, `MarshalYices.cc`
-- Our Bitwuzla adapter (branch bitwuzla-support, built up step by step
-  from plan 1.3): `lib/seahorn/Smt/MarshalBitwuzla.cc`,
-  `BitwuzlaSolverImpl.cc`, `units/units_bitwuzla.cpp`
-- Engine + selection: `lib/seahorn/SolverBmc.cc`, `lib/seahorn/BmcPass.cc`
-- Build: top-level `CMakeLists.txt`, `lib/seahorn/Smt/CMakeLists.txt`,
-  `units/CMakeLists.txt`. Build trees, outside OneDrive since 2026-11-08 (they
-  take ~6 GB, and OneDrive breaks ninja's log writes), in `$SEAHORN_BUILDS`
-  (default `~/builds/seahorn`):
-  - `build/`: the main tree, `WITH_CLAM=OFF`, made by
-    `scratch/build_seahorn.sh`;
-  - `build-clam/`: `WITH_CLAM=ON`, for Path BMC / `test/bmc`, made by
-    `scratch/build_seahorn_clam.sh`;
-  - `build-cov/`: like `build/`, with clang's coverage instrumentation,
-    made by `scratch/coverage_bitwuzla.sh`.
+## Code map
 
-  The scripts in `scratch/` look for the trees there. "`build/`" in notes
-  older than 2026-11-08 means `URA/seahorn/build`, now deleted. Both trees
-  need the main build's `CMAKE_CXX_FLAGS`; see
-  `journal/2026-10/2026-10-14-build-configurations.md`. IntelliSense reads
-  `build/compile_commands.json`. VS Code's CMake Tools wiped the main tree's
-  cache twice through upstream's `CMakePresets.json`;
-  `URA/.vscode/settings.json` now keeps it away.
-  Neither tree has Yices. Bitwuzla: `WITH_BITWUZLA=AUTO|ON|OFF` (default
-  AUTO, since 2026-10-22); `-DBITWUZLA_HOME` pins a prefix and makes it
-  required. `build/` has it on (BITWUZLA_HOME set); `build-clam/` finds
-  none, so it is off until plan 2.4.
-  `seahorn --version` prints the linked Bitwuzla version.
-- Verification: the rules every step follows are in `URA/CLAUDE.md`
-  (since 2026-11-10). `scratch/verify_all.sh` reruns every check and prints
-  one table; quote its numbers. The tools, from the 2026-11-08 and
-  2026-11-10 journal entries:
-  - the differential fuzzer in `units_bitwuzla` (`BITWUZLA_FUZZ_N`,
-    `BITWUZLA_FUZZ_SEED`);
-  - the formula check (`--horn-bw-check-encoding=FILE`, translation
-    validation against Z3's encoding);
-  - `scratch/mutate_bitwuzla.py` (planted bugs; `MUTATE_MODE=lit` for the
-    formula check on opsem);
-  - `scratch/coverage_bitwuzla.sh` (build tree `build-cov`);
-  - `scratch/compare_answers.py` (per-test answers, `smt-z3` vs `smt-bw`);
-  - `scratch/check_traces.py` (since 1.5: each `sat` example's trace and
-    harness, run natively) and `scratch/run_cex_suite.py` (SeaHorn's
-    `test/cex` with both solvers).
-- OneDrive: it changed every file under URA to mode `rwx------`, so stage
-  with `git -c core.fileMode=false add <files>`. It also breaks long
-  writes under URA: write lit and fuzz logs to `$TMPDIR`, and retry a ninja
-  build that fails with "Operation timed out".
-- Bitwuzla: 0.9.1 built with Clang 18.1.8; shared library installed at
-  `$HOME/opt/bitwuzla-0.9.1`. Build/link evidence and exact configuration:
-  `journal/2026-10/2026-10-14-bitwuzla-build-and-link.md`.
+- `URA/seahorn/` branch `bitwuzla-support` started at `dev18` `839a3d57`.
+  Push to `origin` (`MidVC/seahorn`) when requested. Pull `dev18` from
+  the read-only `upstream` (`seahorn/seahorn`).
+- `include/seahorn/Expr/Smt/` contains `Solver.hh`, `Model.hh` and
+  `Z3SolverImpl.hh`. `lib/seahorn/Smt/` contains `Yices2SolverImpl.cc`,
+  `MarshalYices.cc`, `MarshalBitwuzla.cc` and `BitwuzlaSolverImpl.cc`.
+- See `lib/seahorn/SolverBmc.cc` and `lib/seahorn/BmcPass.cc` for the
+  engine and selection, `units/units_bitwuzla.cpp` for tests and the
+  `CMakeLists.txt` files at the root, in `lib/seahorn/Smt/` and in `units/`.
 
-## Source corpus
+## Build and verification
 
-- `URA/SEAHORN_BITWUZLA_COURSE_NOTES.md` (and `.pdf`): a long study guide
-  prepared 2026-10-01 against SeaHorn `839a3d57`. It is a secondary
-  source. Before recording a claim from it as `[FACT]`, check it against
-  the code.
-- `papers/`: primary references (SeaHorn, Bitwuzla, SMT-LIB) as they are added.
-- `results/`: raw evaluation results (tables, not logs), one folder per
-  benchmark campaign; its README says what each file holds.
-- `bench/`: the benchmark scripts as published (a snapshot of
-  `URA/scratch/bench_*.py` and `run_bench.sh`, plus `setup.sh`); its README
-  says how to rerun the campaign.
-
-## Project-specific conventions
-
-- Any `[EMP]` claim about solver behavior or performance must name the
-  SeaHorn commit, the solver versions, and the build options it depends on
-  (`WITH_CLAM`, Yices found or not, `--horn-bv2`, and so on).
-- Keep three things apart: the code's current behavior (`[FACT]`, cited),
-  proposed adapter design (`[HYP]` or a recorded design pattern), and
-  things we have actually run (`[OBS]`).
-
-## Project-specific triggers
-
-- "baseline" — run the smt-z3 BMC baseline (command in
-  `durable/adding-a-solver-backend-touches-these-files.md`) and record
-  the result as an `[OBS]`.
-
-## Active investigations
-
-Listed in `loose-ends/parked.md`.
-
-## Last weekly digest
-
-None yet (bootstrapped 2026-10-02).
+- Use `$SEAHORN_BUILDS` (default `~/builds/seahorn`) outside OneDrive.
+  Before 2026-11-08, `build/` meant the now deleted `URA/seahorn/build`.
+  Both main and Clam builds need the main `CMAKE_CXX_FLAGS` from
+  `journal/2026-10/2026-10-14-build-configurations.md`. Neither has Yices.
+- Under `URA/scratch/`, `build_seahorn.sh` makes `build/` with Clam off and
+  Bitwuzla on. `build_seahorn_clam.sh` makes `build-clam/` with Clam on
+  and Bitwuzla off for Path BMC and `test/bmc`. `coverage_bitwuzla.sh`
+  instruments `build-cov/`. `run_sanitizers.sh` uses `build-ubsan/`.
+- LLVM/Clang 18.1.8 and shared Bitwuzla 0.9.1 in `$HOME/opt/bitwuzla-0.9.1`.
+  See `journal/2026-10/2026-10-14-bitwuzla-build-and-link.md`.
+  `WITH_BITWUZLA=AUTO|ON|OFF` defaults to AUTO. `-DBITWUZLA_HOME` pins
+  and requires a prefix. `seahorn --version` reports the linked version.
+- IntelliSense reads `build/compile_commands.json`. Keep the workspace
+  settings that prevent CMake Tools presets from resetting the cache.
+  OneDrive changes modes and disrupts Ninja logs. Use `git -c core.fileMode=false`
+  including for staging, write lit and fuzz logs to `$TMPDIR` and retry
+  Ninja on “Operation timed out”.
+- See `URA/CLAUDE.md` and `2026-12-18-phase-3-verification.md` for the rules,
+  agreed scope and command. Quote the `scratch/verify_all.sh` summary with
+  the revision. `scratch/mutate_bitwuzla.py` and `MUTATE_MODE=lit` describe
+  historical tests. The combined revision used no new source mutations.
+- `units_bitwuzla` runs differential tests (`BITWUZLA_FUZZ_N`,
+  `BITWUZLA_FUZZ_SEED`). `--horn-bw-check-encoding=FILE` checks translations
+  against Z3. In `scratch/`, `compare_answers.py` compares per-test verdicts,
+  `check_traces.py` runs sat harnesses natively and `run_cex_suite.py` runs
+  `test/cex` with both solvers.
+- For incremental BMC use `scratch/run_inc.sh` and `check_inc.py` for hand
+  cases, `check_inc_bounds.py` for exhaustive small systems in both modes,
+  and `random_loops.py` for generated programs with alternating modes.
