@@ -14,6 +14,10 @@ that what was learned in one session carries over to the next.
 
 ## Where to start
 
+[**Fall 2026 URA report and user guide**](URA_REPORT.md) covers the full
+project, from building SeaHorn and replaying a counterexample to interpreting
+the benchmark, reproducing the measurements and following open issues.
+
 [OBS 2026-12-18] The six commits through
 [`fb62b03e`](https://github.com/MidVC/seahorn/commit/fb62b03e468a0e9ca18a3ad8c29c34de7107fa87)
 are on `bitwuzla-support` in [SeaHorn PR #618](https://github.com/seahorn/seahorn/pull/618).
