@@ -25,6 +25,8 @@ in `URA/better-than-fish/plugins/better-than-fish/skills/better-than-fish/SKILL.
 - `papers/` holds primary references. `results/` contains campaign tables.
   `bench/` snapshots `URA/scratch/bench_*.py` and `run_bench.sh` plus
   `setup.sh`. See the two READMEs for interpretation and reproduction.
+- `scratch/`, `BITWUZLA_SEAHORN_PLAN.md` and `OPEN_PROBLEMS.md` are copies
+  (2026-12-21) of the files in `URA/`, which stay the working versions.
 
 ## Code map
 

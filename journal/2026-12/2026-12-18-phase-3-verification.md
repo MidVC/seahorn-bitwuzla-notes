@@ -70,6 +70,7 @@ bound checker is part of the incremental row. See
 `scratch/verify_all.sh:256–264,508–519,617–625` in the local workspace.
 The script needs the build dependencies and local benchmark inputs.
 The published notes alone do not include the verification scripts.
+[SUPERSEDED 2026-12-21 → `scratch/README.md`] They are now in `scratch/`.
 
 ```sh
 CMAKE_BUILD_PARALLEL_LEVEL=3 LIT_JOBS=4 JOBS=3 \

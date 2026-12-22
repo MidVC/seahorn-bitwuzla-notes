@@ -1,0 +1,16 @@
+# plan 4.1: the benchmark tasks verify_all's bench row runs (all three
+# solvers, 30 s each). Chosen to cover each reach_error form, each group,
+# both data models, and each class the full run has: sat, unsat, discharged,
+# time-outs, and solvers that differ.
+bitvector/byte_add-1
+bitvector/jain_4-2
+bitvector/sum02-2
+bitvector/s3_clnt_3.BV.c.cil-2a
+bitvector/gcd_1
+array-fpi/s32iff
+array-lopstr16/flag_loopdep
+array-examples/sanfoundry_10_ground
+aws-c-common/aws_linked_list_back_harness_negated
+aws-c-common/aws_byte_buf_from_c_str_harness
+aws-c-common/sliced_aws_byte_cursor_read_harness
+random/p0046

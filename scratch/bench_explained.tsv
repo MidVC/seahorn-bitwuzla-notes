@@ -1,0 +1,30 @@
+# Plan 4.1, B4: tasks with verdict true that some solver answered sat, with
+# no U or M evidence, each investigated by hand (journal 2026-12-02, step 4.1,
+# "B4: the 15 sat answers on true tasks"). Read by bench_check.py --explained.
+# Each line: id<TAB>why. Every answer here was sat with all three solvers.
+# Causes (SeaHorn's model of the program, not a solver):
+#   V  the program reads memory or a variable it never wrote; LLVM treats the
+#      value as undef, and the front end gives each read its own value or
+#      deletes a copy of it
+#   D  a dead `br i1 undef` makes SeaHorn's BMC formula lose the constraints
+#      of the blocks before it
+#   O  sea's default front end replaces the overflow flag of
+#      __builtin_*_overflow with false (--horn-keep-arith-overflow=false)
+#   M  memcpy with a symbolic length is inexact in the default memory model
+# Each check: an edited copy through the runner's pipeline (probe.sh), the
+# unedited control sat, the edited copy unsat.
+reducercommutativity/sep	V: reads int x[N] before writing it; with N <= 5: sat as is, unsat with x filled by nondet ints first (smt-z3, smt-bw)
+array-fpi/condg	D: dead br i1 undef (reached only if N <= 0, excluded); with undef -> true: unsat (smt-z3, smt-bw); the formula lacks the entry block and the 201 loop blocks with undef, has them with true
+array-fpi/indp3	D: dead br i1 undef as in condg; with undef -> true: unsat (smt-z3; smt-bw time-out at 120 s)
+aws-c-common/aws_add_size_saturating_harness	O: aws_add_u64_saturating never saturates; front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_array_list_init_static_harness	O: front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_array_list_pop_back_harness	O: front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_array_list_pop_front_harness	O: front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_array_list_pop_front_n_harness	O: front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_array_list_shrink_to_fit_harness	O: front end with --with-arith-overflow: unsat (smt-z3, smt-bw)
+aws-c-common/aws_ptr_eq_harness	V: p1, p2 uninitialized (clang -Wuninitialized); their 4 reads became 4 independent values; initialized with nondet: unsat (smt-z3, smt-bw)
+aws-c-common/aws_byte_buf_reset_harness	V: zero_contents uninitialized (clang -Wuninitialized), read twice as two values; initialized with nondet: unsat (smt-bw; smt-z3 in 246 s)
+aws-c-common/aws_byte_buf_write_from_whole_buffer_harness	V: buffers from malloc never written, so -O3 deletes the copy; with bounded_malloc filling each block with nondet bytes: unsat (smt-bw at caps 10 and 2; smt-z3 time-out at 900 s and at 600 s with cap 2; smt-bw's formula 3528 checks SAME, 0 DIFFERENT); the capped controls sat (both solvers)
+aws-c-common/aws_byte_buf_init_copy_harness	V: as write_from_whole_buffer; filled: unsat (smt-bw at caps 10 and 2; smt-z3 time-out at 900 s and at 600 s with cap 2; smt-bw's formula 890 checks SAME, 0 DIFFERENT); the capped controls sat (both solvers)
+aws-c-common/aws_string_new_from_array_harness	V: as write_from_whole_buffer; with alloc_size <= 2, filled: unsat (smt-z3, smt-bw; at <= 10 smt-bw unsat, smt-z3 time-out at 900 s); the capped controls sat (both solvers)
+aws-c-common/aws_byte_buf_write_harness	V+M+O: with len <= 2, filled, --with-arith-overflow, and the memcpy written as a byte loop: unsat (smt-z3, smt-bw; at len <= 10 smt-bw unsat, smt-z3 time-out at 900 s); the capped control sat (both); the fill alone, --with-arith-overflow alone, and both together: still sat

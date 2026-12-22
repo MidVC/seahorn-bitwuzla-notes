@@ -35,6 +35,10 @@ commands and limits. Step 3.7 remains a survey.
   pick them up again.
 - **`results/`**: the raw tables behind the benchmark numbers.
 - **`bench/`**: the scripts that ran the benchmark, and how to rerun it.
+- **`scratch/`**: the verification scripts behind PR #618 and their inputs.
+- **`BITWUZLA_SEAHORN_PLAN.md`**: the project plan. The step numbers in the
+  notes come from it.
+- **`OPEN_PROBLEMS.md`**: known problems, with links to the filed issues.
 - **`CLAUDE.md`**: the conventions the agent follows for this project.
 
 ## Markers
@@ -56,6 +60,6 @@ changed and why stays readable.
 ## Paths
 
 `seahorn/...` paths refer to the SeaHorn checkout, at the commit named
-next to them. `URA/...` and `scratch/...` paths (the project plan, test
-scripts and logs) refer to the author's local workspace and are not in
-this repository.
+next to them. `URA/...` paths refer to the author's local workspace. Its
+plan, open-problems list and `scratch/` scripts are copied here, as of
+2026-12-21. Its logs, build trees and full test output are not.

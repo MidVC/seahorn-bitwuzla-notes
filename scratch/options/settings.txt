@@ -1,0 +1,63 @@
+# --horn-bw-opt settings for scratch/run_options.sh (part refuse), judged by
+# scratch/check_options.py. One per line: KIND|SETTING.
+# bad:     seahorn must stop at the command line (exit 1, a message naming
+#          the setting, no answer)
+# refused: the same, for the options the adapter keeps for itself
+# good:    seahorn must run and answer factor_assert.ll (sat)
+bad|no-such-option=1
+bad|S=cadical
+bad|j=2
+bad|sat-solver
+bad|=1
+bad|sat-solver=
+bad|seed=
+bad|rewrite-level=
+bad|seed=1=2
+bad|preprocess=yes
+bad|preprocess=2
+bad|rewrite-level=-1
+bad|rewrite-level=+1
+bad|rewrite-level=1x
+bad|rewrite-level= 1
+bad|seed=99999999999999999999999
+bad|memory-limit=18446744073709551616
+bad|memory-limit=17592186044416
+bad|rewrite-level=3
+bad|nthreads=0
+bad|abstraction-bv-size=2
+bad|seed=4294967296
+bad|verbosity=5
+bad|bv-solver=bitblaster
+bad|bv-solver=PROP
+bad|sat-solver=kissat
+bad|sat-solver=cms
+bad|sat-solver=gimsatul
+refused|produce-models=0
+refused|produce-unsat-assumptions=1
+refused|produce-unsat-cores=1
+refused|time-limit-per=1000
+refused|produce-interpolants=1
+good|interpolants-algo=pudlak
+good|interpolants-lift=0
+good|interpolants-subst=1
+good|interpolants-simp=1
+good|interpolants-stats=1
+refused|interpolants-print-stats=1
+good|check-interpolant=1
+refused|write-aiger=f.aig
+refused|write-cnf=f.cnf
+good|rewrite-level=0
+good|rewrite-level=2
+good|nthreads=1
+good|abstraction-bv-size=3
+good|seed=4294967295
+good|verbosity=1
+good|memory-limit=17592186044415
+good|preprocess=0
+good|preprocess=1
+good|preprocess=true
+good|preprocess=false
+good|preprocess=TRUE
+good|bv-solver=preprop
+good|sat-solver=cadical
+good|check-model=1
